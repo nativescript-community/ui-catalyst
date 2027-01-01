@@ -1,0 +1,4 @@
+module NSCCatalyst {
+  header "NSCCatalyst.h"
+  export *
+}

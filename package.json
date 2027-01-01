@@ -1,0 +1,43 @@
+{
+    "version": "1.0.0",
+    "homepage": "https://github.com/nativescript-community/ui-catalyst#readme",
+    "bugs": {
+        "url": "https://github.com/nativescript-community/ui-catalyst/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/nativescript-community/ui-catalyst.git"
+    },
+    "license": "Apache-2.0",
+    "author": "",
+    "scripts": {
+        "build": "lerna run build",
+        "build.all": "lerna run build.all",
+        "clean": "rimraf -g 'packages/**/*.d.ts' 'packages/**/*.tsbuildinfo' 'packages/*/*.js' 'packages/*/!(platforms)/**/*.js' 'packages/**/*.mjs' 'packages/**/*.js.map' 'packages/**/*.mjs.map'",
+        "commitmsg": "commitlint -e $GIT_PARAMS",
+        "postinstall": "npm run setup",
+        "publish": "npm run setup && npm run clean && npm run build.all && lerna publish",
+        "setup": "npm run submodules && ts-patch install",
+        "submodules": "git submodule update --init",
+        "sync": "node ./tools/sync.mjs",
+        "fullclean": "npm run clean && rimraf -g 'packages/**/node_modules' 'node_modules' 'package-lock.json' 'pnpm-lock.yaml'"
+    },
+    "commitlint": {
+        "extends": [
+            "@commitlint/config-conventional"
+        ]
+    },
+    "dependencies": {
+        "@nativescript-community/plugin-seed-tools": "portal:tools"
+    },
+    "engines": {
+        "npm": "please use yarn or pnpm",
+        "yarn": ">=1.19.1",
+        "pnpm": ">=7.0.0",
+        "node": "^14.20.0 || ^16.13.0 || >=18.10.0"
+    },
+    "workspaces": [
+        "packages/*"
+    ],
+    "packageManager": "yarn@4.10.2"
+}

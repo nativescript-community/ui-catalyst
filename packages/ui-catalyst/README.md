@@ -1,0 +1,152 @@
+# @nativescript-community/ui-catalyst
+
+Mouse, trackpad, keyboard modifiers and window management for NativeScript apps on **Mac Catalyst**. It attaches to any NativeScript `View` and gives typed events; it knows nothing about what the view is or what the events are for (a canvas, a list, a custom view): what they mean is the app's.
+
+| Input | Event |
+| --- | --- |
+| mouse wheel, two-finger trackpad scroll | `scroll` (`precise` tells the trackpad from a notched wheel, `inertia` the coasting after the fingers left) |
+| trackpad pinch | `pinch` (scale, centre, phase) |
+| trackpad rotation | `rotate` (radians, centre, phase) |
+| left click, double click | `click`, `doubleClick` (with the modifier keys held) |
+| right click | `secondaryClick` |
+| right-button drag | `secondaryDrag` (phase, start point, delta) |
+| left-drag with a key held (option by default) | `modifierDrag` (a drag without the key stays the view's own) |
+| cursor over the view | `hover` (enter, move, leave) |
+| shift, option, control, command | `modifiersChange`, and `catalyst.modifiers` at any time |
+| window | `configureWindow`, `saveWindowFrame(key)`, `restoreWindowFrame(key)`, size limits |
+
+Everything is a no-op outside Mac Catalyst (iOS, iPadOS, Android): no platform check is needed in the app, listeners are simply never called and `isCatalyst` is `false`.
+
+## Installation
+
+```
+ns plugin add @nativescript-community/ui-catalyst
+```
+
+Add the indirect input events key to the iOS `App_Resources/iOS/Info.plist`, without it the Mac cursor arrives as plain touches and the scroll and pinch events do not reach the view:
+
+```xml
+<key>UIApplicationSupportsIndirectInputEvents</key>
+<true/>
+```
+
+The native part (`platforms/ios/src`, three Objective-C classes `NSCCatalystInput`, `NSCCatalystEvent`, `NSCCatalystWindow` and their module map) is built into the app by the NativeScript CLI.
+
+## Usage
+
+### Input
+
+Attach once the view exists (if its native view does not exist yet, `attach` waits for `loaded`), listen to what you need, call `detach()` when done. Only the events that have a listener cost anything natively.
+
+```ts
+import { Catalyst } from '@nativescript-community/ui-catalyst';
+
+const catalyst = Catalyst.attach(view);
+
+catalyst.on('scroll', (e) => {
+    // e.point: the cursor, e.deltaX / e.deltaY: points since the last event
+    if (e.modifiers.cmd) {
+        zoomBy(-e.deltaY, e.point);
+    }
+});
+catalyst.on('pinch', (e) => zoomBy(Math.log2(e.scaleDelta), e.point));
+catalyst.on('rotate', (e) => rotateBy(e.rotationDelta));
+catalyst.on('secondaryClick', (e) => showMenu(e.point));
+catalyst.on('hover', (e) => (e.phase === 'ended' ? hideCursorInfo() : showCursorInfo(e.point)));
+
+// each `on` returns the function that stops listening
+const off = catalyst.on('doubleClick', (e) => zoomIn(e.point));
+off();
+
+// on unloaded / destroy
+catalyst.detach();
+```
+
+`Catalyst.attach(view, { dragKeys: ['alt'], consumeSecondary: true })`: see the options below.
+
+Points are in dip (UIKit points) in the view's own coordinates.
+
+Any view works, so does a transparent overlay: `Catalyst.attach(scrim).on('click', close)` is a click-outside for a sheet whose scrim is a view of its own. The plugin does not ship a dedicated helper for a given sheet library.
+
+### Window
+
+The window is the app's window, not a view's.
+
+```ts
+import { configureWindow, saveWindowFrame, restoreWindowFrame } from '@nativescript-community/ui-catalyst';
+
+// the automatic way, early in app.ts: limits, first-launch size, saved on each move, restored at the next launch
+configureWindow({ key: 'window_frame', startSize: { width: 480, height: 900 }, minSize: { width: 380, height: 600 } });
+
+// or by hand
+saveWindowFrame('main');
+restoreWindowFrame('main');
+```
+
+A saved frame is made safe before it is restored: its size is held within the limits and the screens, and a frame that leaves the window out of reach (a screen that was unplugged, a title bar under the menu bar) is moved onto the nearest screen. The frame is stored in the app settings as the JSON array `[x, y, width, height]`, in the system's frame: points, origin at the top-left of the main display.
+
+## API
+
+### `Catalyst`
+
+| Member | |
+| --- | --- |
+| `Catalyst.attach(view, options?)` | attaches to `view`, returns the `Catalyst` |
+| `on(event, callback, thisArg?)` | returns a function that stops listening |
+| `off(event, callback?, thisArg?)` | without a callback, removes every listener of the event |
+| `detach()` | removes the native input and every listener |
+| `active` | the native input is installed (Mac Catalyst, native view exists) |
+| `modifiers` | `{ shift, alt, ctrl, cmd, capsLock }` held now |
+
+### Options
+
+| Option | Default | |
+| --- | --- | --- |
+| `dragKeys` | `['alt']` | the keys (`'shift' \| 'alt' \| 'ctrl' \| 'cmd'`) that must all be held for a left-drag to be a `modifierDrag`; a drag without them is never reported |
+| `consumeSecondary` | `true` | a view with a `secondaryClick` or `secondaryDrag` listener takes the right-button presses landing on it (UIKit's context menu no longer opens) |
+
+### Events
+
+Every event has `view`, `point` (in the view), `modifiers` (`{ shift, alt, ctrl, cmd, capsLock }`), plus:
+
+| Event | Fields |
+| --- | --- |
+| `scroll` | `phase`, `deltaX`, `deltaY` (points since the last event; `began` and `ended` carry 0), `precise`, `inertia`. `point` is where the cursor was when the scroll began |
+| `pinch` | `phase`, `scale` (since `began`), `scaleDelta` (since the last event, 1 is no change) |
+| `rotate` | `phase`, `rotation` (since `began`), `rotationDelta` (radians, clockwise positive) |
+| `click`, `doubleClick` | `clickCount`. A double click is a `click`, then a `doubleClick` |
+| `secondaryClick` | the right button pressed and released without moving more than 3 points |
+| `secondaryDrag`, `modifierDrag` | `phase`, `startPoint`, `delta` (the move since the last event; the first one since `startPoint`) |
+| `hover` | `phase`: `began` (enter), `changed` (move), `ended` (leave) |
+| `modifiersChange` | `modifiers` only, it is the keyboard of the app |
+
+`phase` is `'began' | 'changed' | 'ended'`.
+
+### Window functions
+
+| Function | |
+| --- | --- |
+| `isCatalyst` | `true` on Mac Catalyst |
+| `configureWindow(options?)` | the automatic window, returns a function that stops it |
+| `saveWindowFrame(key?)`, `restoreWindowFrame(key?)`, `clearWindowFrame(key?)` | persisted frame under `key` (default `'ui-catalyst.windowFrame'`) |
+| `getWindowFrame()`, `setWindowFrame(rect)` | the frame now (`{ x, y, width, height }` or `null`); `setWindowFrame` makes the frame safe first |
+| `setWindowSizeLimits({ minSize, maxSize })` | what the user can resize the window to |
+
+`configureWindow` options: `key`, `restore` (default true), `autoSave` (default true, saves 0.5 s after the last move or resize: a quit is not reported to the app), `startSize` (size of the first launch, when no frame is saved), `minSize`, `maxSize`.
+
+## How it works
+
+Wheel and trackpad scroll are pan gesture recognizers of the view restricted to scroll events (`allowedScrollTypesMask`), pinch, rotation, hover and clicks are the matching UIKit recognizers (clicks with `buttonMaskRequired` primary and `cancelsTouchesInView` off, so the view's own taps and pans keep working). UIKit gives gesture recognizers no right-button drags (a right click is a context menu request on mouse down), so the secondary button is read from AppKit's events with a local event monitor, and the presses landing on the view are consumed. The coasting of a trackpad scroll and the modifier keys come from AppKit's events too (UIKit does not tell them). The window uses `UIWindowScene`'s `effectiveGeometry`, `sizeRestrictions` and `UIWindowSceneGeometryPreferencesMac`; the guard reads the screens' visible frames.
+
+## Building from source
+
+```
+yarn
+yarn build
+```
+
+The Objective-C part is compiled by the NativeScript CLI with the app.
+
+## License
+
+Apache-2.0

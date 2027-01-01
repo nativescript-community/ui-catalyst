@@ -1,0 +1,51 @@
+{
+    "name": "@nativescript-community/ui-catalyst",
+    "version": "1.0.0",
+    "description": "Mouse, trackpad, keyboard modifiers and window management for NativeScript apps on Mac Catalyst: wheel and two-finger scroll, pinch, rotation, clicks, secondary button, hover, saved and restored window frame. Works on any view.",
+    "main": "./index",
+    "sideEffects": false,
+    "typings": "./index.d.ts",
+    "scripts": {
+        "build": "npm run tsc",
+        "build.all": "npm run build",
+        "tsc": "cpy '**/*.d.ts' '../../packages/ui-catalyst' --parents --cwd=../../src/ui-catalyst && tsc --build",
+        "clean": "bin/rimraf ./*.d.ts ./*.js ./*.js.map ./*.tsbuildinfo ./*.mjs ./*.mjs.map"
+    },
+    "nativescript": {
+        "platforms": {
+            "android": "6.0.0",
+            "ios": "6.0.0"
+        }
+    },
+    "keywords": [
+        "NativeScript",
+        "JavaScript",
+        "TypeScript",
+        "iOS",
+        "Mac Catalyst",
+        "Catalyst",
+        "mouse",
+        "trackpad",
+        "scroll",
+        "pinch",
+        "window",
+        "NativeScript UI",
+        "nativescript-community"
+    ],
+    "author": {
+        "name": "Martin Guillon",
+        "email": "martin@akylas.fr"
+    },
+    "bugs": {
+        "url": "https://github.com/nativescript-community/ui-catalyst/issues"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/nativescript-community/ui-catalyst"
+    },
+    "license": "Apache-2.0",
+    "readmeFilename": "README.md",
+    "publishConfig": {
+        "access": "public"
+    }
+}
