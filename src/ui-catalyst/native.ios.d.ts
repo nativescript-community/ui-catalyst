@@ -38,3 +38,19 @@ declare class NSCCatalystWindow extends NSObject {
     static observeFrame(handler: (frame: CGRect) => void): any;
     static stopObserving(token: any): void;
 }
+
+// platforms/ios/src/NSCCatalystApp.h
+declare class NSCCatalystApp extends NSObject {
+    static setCloseHidesWindow(hides: boolean): void;
+    static closeHidesWindow(): boolean;
+    static showWindow(): void;
+    static hideWindow(): void;
+    static windowHidden(): boolean;
+    static quit(): void;
+}
+
+declare class NSCCatalystStatusItem extends NSObject {
+    static createWithSymbolTooltipItemsHandler(symbol: string, tooltip: string | null, items: NSArray<NSDictionary<string, any>>, handler: (identifier: string) => void): NSCCatalystStatusItem | null;
+    setItems(items: NSArray<NSDictionary<string, any>>): void;
+    remove(): void;
+}

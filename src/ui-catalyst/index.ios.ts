@@ -8,7 +8,9 @@ import {
     CatalystPhase,
     CatalystPoint,
     CatalystRect,
+    CatalystMenuItem,
     CatalystSize,
+    CatalystStatusItemOptions,
     CatalystWindowOptions,
     DEFAULT_WINDOW_KEY,
     flagsFromKeys,
@@ -387,4 +389,61 @@ export function configureWindow(options: CatalystWindowOptions = {}): () => void
             token = null;
         }
     };
+}
+
+// ---- the app
+
+/** The window being hidden instead of closed, and the Dock icon going with it. See `index.d.ts`. */
+export function setCloseHidesWindow(hides: boolean) {
+    if (isCatalyst) {
+        NSCCatalystApp.setCloseHidesWindow(hides);
+    }
+}
+
+export function showWindow() {
+    if (isCatalyst) {
+        NSCCatalystApp.showWindow();
+    }
+}
+
+export function hideWindow() {
+    if (isCatalyst) {
+        NSCCatalystApp.hideWindow();
+    }
+}
+
+export function isWindowHidden(): boolean {
+    return isCatalyst && NSCCatalystApp.windowHidden();
+}
+
+export function quitApp() {
+    if (isCatalyst) {
+        NSCCatalystApp.quit();
+    }
+}
+
+function nativeItems(items: CatalystMenuItem[]) {
+    return NSArray.arrayWithArray(items as never);
+}
+
+/** An item of the menu bar with a menu. Inert outside Mac Catalyst. */
+export class CatalystStatusItem {
+    private native: NSCCatalystStatusItem | null = null;
+
+    constructor(options: CatalystStatusItemOptions) {
+        if (isCatalyst) {
+            this.native = NSCCatalystStatusItem.createWithSymbolTooltipItemsHandler(options.symbol, options.tooltip ?? null, nativeItems(options.items), options.onSelect);
+        }
+    }
+
+    /** Replaces the menu. */
+    setItems(items: CatalystMenuItem[]) {
+        this.native?.setItems(nativeItems(items));
+    }
+
+    /** Takes the item out of the menu bar. */
+    remove() {
+        this.native?.remove();
+        this.native = null;
+    }
 }

@@ -1,5 +1,5 @@
 import type { View } from '@nativescript/core';
-import type { CatalystBase, CatalystModifiers, CatalystOptions, CatalystRect, CatalystSize, CatalystWindowOptions } from './index.common';
+import type { CatalystBase, CatalystMenuItem, CatalystModifiers, CatalystOptions, CatalystRect, CatalystSize, CatalystStatusItemOptions, CatalystWindowOptions } from './index.common';
 
 export * from './index.common';
 
@@ -46,3 +46,32 @@ export function clearWindowFrame(key?: string): void;
  * Call it early: it waits for the first frame of the app. Returns a function that stops it.
  */
 export function configureWindow(options?: CatalystWindowOptions): () => void;
+
+/**
+ * The close button of the window and ⌘W hide the window instead of closing it, and the app leaves the Dock while the window is hidden: the app goes on running, what plays keeps playing.
+ * `showWindow`, or the activation of the app (a launch from Finder or Spotlight), brings the window and the Dock icon back. Use it with a `CatalystStatusItem`, the way back for the user.
+ */
+export function setCloseHidesWindow(hides: boolean): void;
+/** Shows the window, back in the Dock, and activates the app. */
+export function showWindow(): void;
+/** Hides the window and takes the app out of the Dock. */
+export function hideWindow(): void;
+export function isWindowHidden(): boolean;
+/** Quits the app. */
+export function quitApp(): void;
+
+/**
+ * An item of the menu bar with a menu: the transport of a player, the state of a sync. Nothing is shown outside Mac Catalyst.
+ *
+ * ```ts
+ * const item = new CatalystStatusItem({ symbol: 'music.note', items: [{ id: 'play', title: 'Play' }, { separator: true }, { id: 'quit', title: 'Quit' }], onSelect: (id) => ... });
+ * item.setItems([...]);
+ * ```
+ */
+export class CatalystStatusItem {
+    constructor(options: CatalystStatusItemOptions);
+    /** Replaces the menu. */
+    setItems(items: CatalystMenuItem[]): void;
+    /** Takes the item out of the menu bar. */
+    remove(): void;
+}

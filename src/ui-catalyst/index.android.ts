@@ -1,4 +1,4 @@
-import { CatalystBase, CatalystModifiers, CatalystOptions, CatalystRect, CatalystSize, CatalystWindowOptions, DEFAULT_WINDOW_KEY } from './index.common';
+import { CatalystBase, CatalystMenuItem, CatalystModifiers, CatalystOptions, CatalystRect, CatalystSize, CatalystStatusItemOptions, CatalystWindowOptions, DEFAULT_WINDOW_KEY } from './index.common';
 import type { View } from '@nativescript/core';
 
 export * from './index.common';
@@ -45,4 +45,19 @@ export function restoreWindowFrame(key: string = DEFAULT_WINDOW_KEY) {
 export function clearWindowFrame(key: string = DEFAULT_WINDOW_KEY) {}
 export function configureWindow(options: CatalystWindowOptions = {}) {
     return () => {};
+}
+
+export function setCloseHidesWindow(hides: boolean) {}
+export function showWindow() {}
+export function hideWindow() {}
+export function isWindowHidden() {
+    return false;
+}
+export function quitApp() {}
+
+/** There is no menu bar on Android: nothing is shown. */
+export class CatalystStatusItem {
+    constructor(options: CatalystStatusItemOptions) {}
+    setItems(items: CatalystMenuItem[]) {}
+    remove() {}
 }

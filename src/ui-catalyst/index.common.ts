@@ -148,6 +148,26 @@ export interface CatalystWindowOptions {
     maxSize?: CatalystSize;
 }
 
+/** An entry of the menu of a status item (the menu bar). A `separator` is a line, the other fields do not apply to it. */
+export interface CatalystMenuItem {
+    /** What `onSelect` gets when the entry is chosen. */
+    id?: string;
+    title?: string;
+    /** Default true. */
+    enabled?: boolean;
+    /** A check mark in front of the title. Default false. */
+    checked?: boolean;
+    separator?: boolean;
+}
+
+export interface CatalystStatusItemOptions {
+    /** The name of an SF Symbol, drawn as a template image (it follows the light or dark menu bar). */
+    symbol: string;
+    tooltip?: string;
+    items: CatalystMenuItem[];
+    onSelect: (id: string) => void;
+}
+
 /** The saved frame (and the settings key) the functions use when none is given. */
 export const DEFAULT_WINDOW_KEY = 'ui-catalyst.windowFrame';
 
