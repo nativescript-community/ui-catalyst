@@ -1,3 +1,6 @@
+<!-- ⚠️ This README has been generated from the file(s) "blueprint.md" ⚠️-->
+[](#nativescript-communityui-catalyst)
+
 # @nativescript-community/ui-catalyst
 
 Mouse, trackpad, keyboard modifiers and window management for NativeScript apps on **Mac Catalyst**. It attaches to any NativeScript `View` and gives typed events; it knows nothing about what the view is or what the events are for (a canvas, a list, a custom view): what they mean is the app's.
@@ -17,6 +20,9 @@ Mouse, trackpad, keyboard modifiers and window management for NativeScript apps 
 
 Everything is a no-op outside Mac Catalyst (iOS, iPadOS, Android): no platform check is needed in the app, listeners are simply never called and `isCatalyst` is `false`.
 
+
+[](#installation)
+
 ## Installation
 
 ```
@@ -31,6 +37,9 @@ Add the indirect input events key to the iOS `App_Resources/iOS/Info.plist`, wit
 ```
 
 The native part (`platforms/ios/src`, three Objective-C classes `NSCCatalystInput`, `NSCCatalystEvent`, `NSCCatalystWindow` and their module map) is built into the app by the NativeScript CLI.
+
+
+[](#usage)
 
 ## Usage
 
@@ -85,6 +94,9 @@ restoreWindowFrame('main');
 
 A saved frame is made safe before it is restored: its size is held within the limits and the screens, and a frame that leaves the window out of reach (a screen that was unplugged, a title bar under the menu bar) is moved onto the nearest screen. The frame is stored in the app settings as the JSON array `[x, y, width, height]`, in the system's frame: points, origin at the top-left of the main display.
 
+
+[](#api)
+
 ## API
 
 ### `Catalyst`
@@ -134,9 +146,15 @@ Every event has `view`, `point` (in the view), `modifiers` (`{ shift, alt, ctrl,
 
 `configureWindow` options: `key`, `restore` (default true), `autoSave` (default true, saves 0.5 s after the last move or resize: a quit is not reported to the app), `startSize` (size of the first launch, when no frame is saved), `minSize`, `maxSize`.
 
+
+[](#how-it-works)
+
 ## How it works
 
 Wheel and trackpad scroll are pan gesture recognizers of the view restricted to scroll events (`allowedScrollTypesMask`), pinch, rotation, hover and clicks are the matching UIKit recognizers (clicks with `buttonMaskRequired` primary and `cancelsTouchesInView` off, so the view's own taps and pans keep working). UIKit gives gesture recognizers no right-button drags (a right click is a context menu request on mouse down), so the secondary button is read from AppKit's events with a local event monitor, and the presses landing on the view are consumed. The coasting of a trackpad scroll and the modifier keys come from AppKit's events too (UIKit does not tell them). The window uses `UIWindowScene`'s `effectiveGeometry`, `sizeRestrictions` and `UIWindowSceneGeometryPreferencesMac`; the guard reads the screens' visible frames.
+
+
+[](#building-from-source)
 
 ## Building from source
 
@@ -147,6 +165,107 @@ yarn build
 
 The Objective-C part is compiled by the NativeScript CLI with the app.
 
+
+[](#license)
+
 ## License
 
 Apache-2.0
+
+
+[](#demos-and-development)
+
+## Demos and Development
+
+
+### Repo Setup
+
+The repo uses submodules. If you did not clone with ` --recursive` then you need to call
+```
+git submodule update --init
+```
+
+The package manager used to install and link dependencies must be `pnpm` or `yarn`. `npm` wont work.
+
+To develop and test:
+if you use `yarn` then run `yarn`
+if you use `pnpm` then run `pnpm i`
+
+**Interactive Menu:**
+
+To start the interactive menu, run `npm start` (or `yarn start` or `pnpm start`). This will list all of the commonly used scripts.
+
+### Build
+
+```bash
+npm run build.all
+```
+WARNING: it seems `yarn build.all` wont always work (not finding binaries in `node_modules/.bin`) which is why the doc explicitly uses `npm run`
+
+### Demos
+
+```bash
+npm run demo.[ng|react|svelte|vue].[ios|android]
+
+npm run demo.svelte.ios # Example
+```
+
+Demo setup is a bit special in the sense that if you want to modify/add demos you dont work directly in `demo-[ng|react|svelte|vue]`
+Instead you work in `demo-snippets/[ng|react|svelte|vue]`
+You can start from the `install.ts` of each flavor to see how to register new demos 
+
+
+[](#contributing)
+
+## Contributing
+
+### Update repo 
+
+You can update the repo files quite easily
+
+First update the submodules
+
+```bash
+npm run update
+```
+
+Then commit the changes
+Then update common files
+
+```bash
+npm run sync
+```
+Then you can run `yarn|pnpm`, commit changed files if any
+
+### Update readme 
+```bash
+npm run readme
+```
+
+### Update doc 
+```bash
+npm run doc
+```
+
+### Publish
+
+The publishing is completely handled by `lerna` (you can add `-- --bump major` to force a major release)
+Simply run 
+```shell
+npm run publish
+```
+
+### modifying submodules
+
+The repo uses https:// for submodules which means you won't be able to push directly into the submodules.
+One easy solution is t modify `~/.gitconfig` and add
+```
+[url "ssh://git@github.com/"]
+	pushInsteadOf = https://github.com/
+```
+
+[](#questions)
+
+## Questions
+
+If you have any questions/issues/comments please feel free to create an issue or start a conversation in the [NativeScript Community Discord](https://nativescript.org/discord).
