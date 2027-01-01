@@ -12,15 +12,20 @@
     "author": "",
     "scripts": {
         "build": "lerna run build",
-        "build.all": "lerna run build.all",
-        "clean": "rimraf -g 'packages/**/*.d.ts' 'packages/**/*.tsbuildinfo' 'packages/*/*.js' 'packages/*/!(platforms)/**/*.js' 'packages/**/*.mjs' 'packages/**/*.js.map' 'packages/**/*.mjs.map'",
+        "build.all": "npm run build",
+        "clean": "rimraf -g 'packages/**/*.d.ts' 'packages/**/*.tsbuildinfo' 'packages/*/*.js' 'packages/*/!(platforms)/**/*.js' 'packages/**/*.mjs' 'packages/**/*.js.map' 'packages/**/*.mjs.map' 'packages/**/*.metada' 'packages/**/angular/ng-package.json'",
         "commitmsg": "commitlint -e $GIT_PARAMS",
         "postinstall": "npm run setup",
-        "publish": "npm run setup && npm run clean && npm run build.all && lerna publish",
+        "publish": "npm run setup && npm run clean && npm run build.all && npm run readme && npm run doc && npm run commit_readme_doc_changes && lerna publish",
         "setup": "npm run submodules && ts-patch install",
         "submodules": "git submodule update --init",
         "sync": "node ./tools/sync.mjs",
-        "fullclean": "npm run clean && rimraf -g 'packages/**/node_modules' 'node_modules' 'package-lock.json' 'pnpm-lock.yaml'"
+        "fullclean": "npm run clean && rimraf -g 'packages/**/node_modules' 'demo-*/hooks' 'demo-*/node_modules' 'package-lock.json' 'pnpm-lock.yaml' 'node_modules'",
+        "doc": "node tools/builddoc.mjs",
+        "commit_readme_doc_changes": "git add docs *.md 'packages/*/README.md' ; git commit -m \"readme/doc\" ; echo \"commit readme doc done\"",
+        "readme": "lerna run readme && node ./tools/readme.js",
+        "start": "./node_modules/.bin/ntl -A -s 15 -o",
+        "update": "node ./tools/update.js"
     },
     "commitlint": {
         "extends": [
@@ -37,7 +42,16 @@
         "node": "^14.20.0 || ^16.13.0 || >=18.10.0"
     },
     "workspaces": [
-        "packages/*"
+        "packages/*",
+        "demo*"
     ],
-    "packageManager": "yarn@4.10.2"
+    "packageManager": "yarn@4.10.2",
+    "ntl": {
+        "descriptions": {
+            "build": "Build the plugin",
+            "build.all": "Build the plugin for all platforms",
+            "clean": "Clean the local environment.",
+            "watch": "Watch for changes in the plugin source and re-build."
+        }
+    }
 }
