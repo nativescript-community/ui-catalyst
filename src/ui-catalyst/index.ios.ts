@@ -308,6 +308,8 @@ export function saveWindowFrame(key: string = DEFAULT_WINDOW_KEY): boolean {
         return false;
     }
     ApplicationSettings.setString(key, JSON.stringify([frame.x, frame.y, frame.width, frame.height]));
+    // a kill (a quit does not tell the app either) would lose what the defaults have not written yet
+    ApplicationSettings.flush();
     return true;
 }
 
