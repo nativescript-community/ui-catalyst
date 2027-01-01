@@ -17,7 +17,6 @@ Mouse, trackpad, keyboard modifiers and window management for NativeScript apps 
 | cursor over the view | `hover` (enter, move, leave) |
 | shift, option, control, command | `modifiersChange`, and `catalyst.modifiers` at any time |
 | window | `configureWindow`, `saveWindowFrame(key)`, `restoreWindowFrame(key)`, size limits |
-| app | a menu bar item with a menu (`CatalystStatusItem`), the window hidden instead of closed with the app out of the Dock (`setCloseHidesWindow`), `showWindow`, `quitApp` |
 
 Everything is a no-op outside Mac Catalyst (iOS, iPadOS, Android): no platform check is needed in the app, listeners are simply never called and `isCatalyst` is `false`.
 
@@ -98,27 +97,6 @@ A saved frame is made safe before it is restored: its size is held within the li
 
 [](#api)
 
-### The app in the menu bar
-
-A player, a sync tool: the window closes, the app goes on. The close button and ⌘W hide the window, the app leaves the Dock while it is hidden, and a menu bar item is the way back.
-
-```ts
-import { CatalystStatusItem, quitApp, setCloseHidesWindow, showWindow } from '@nativescript-community/ui-catalyst';
-
-const item = new CatalystStatusItem({
-    symbol: 'music.note', // an SF Symbol, drawn as a template image
-    tooltip: 'My player',
-    items: [{ id: 'title', title: 'Nothing playing', enabled: false }, { id: 'play', title: 'Play' }, { separator: true }, { id: 'show', title: 'Show' }, { id: 'quit', title: 'Quit' }],
-    onSelect: (id) => (id === 'show' ? showWindow() : id === 'quit' ? quitApp() : play())
-});
-setCloseHidesWindow(true);
-
-// the state changes: replace the menu
-item.setItems([...]);
-```
-
-Launching the app again (Finder, Spotlight) while the window is hidden shows it. None of this does anything outside Mac Catalyst.
-
 ## API
 
 ### `Catalyst`
@@ -170,15 +148,6 @@ Every event has `view`, `point` (in the view), `modifiers` (`{ shift, alt, ctrl,
 
 
 [](#how-it-works)
-
-### App functions
-
-| Function | |
-| --- | --- |
-| `new CatalystStatusItem({ symbol, tooltip?, items, onSelect })` | an item of the menu bar; `setItems(items)` replaces its menu, `remove()` takes it away. An item is `{ id, title, enabled?, checked? }` or `{ separator: true }` |
-| `setCloseHidesWindow(hides)` | the close button and ⌘W hide the window, and the app leaves the Dock while it is hidden |
-| `showWindow()`, `hideWindow()`, `isWindowHidden()` | the window, and the Dock icon with it |
-| `quitApp()` | quits |
 
 ## How it works
 
