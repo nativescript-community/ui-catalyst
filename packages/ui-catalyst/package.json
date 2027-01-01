@@ -1,6 +1,6 @@
 {
     "name": "@nativescript-community/ui-catalyst",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Mouse, trackpad, keyboard modifiers and window management for NativeScript apps on Mac Catalyst: wheel and two-finger scroll, pinch, rotation, clicks, secondary button, hover, saved and restored window frame. Works on any view.",
     "main": "./index",
     "sideEffects": false,
